@@ -16,6 +16,49 @@ import static org.mockito.Mockito.*;
 class ReadWriteLocksTest {
 
     @Test
+    void withSupplier() {
+        final Supplier<ReentrantReadWriteLock> lockSupplier = mock();
+        when(lockSupplier.get()).thenAnswer(invocation -> new ReentrantReadWriteLock());
+
+        final var locks = ReadWriteLocks.withSupplier(lockSupplier);
+
+        verifyNoInteractions(lockSupplier);
+
+        locks.readLock(1).readLock().unlock();
+
+        verify(lockSupplier).get();
+    }
+
+    @Test
+    void reentrant() {
+        final var locks = ReadWriteLocks.reentrant(Integer.class);
+
+        assertFalse(locks.isFair());
+
+        final var lock = locks.readLock(1);
+        try {
+            assertFalse(lock.isFair());
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void reentrant(boolean fair) {
+        final var locks = ReadWriteLocks.reentrant(fair, Integer.class);
+
+        assertEquals(fair, locks.isFair());
+
+        final var lock = locks.readLock(1);
+        try {
+            assertEquals(fair, lock.isFair());
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    @Test
     void testLocking() {
         final var readWriteLocks = ReadWriteLocks.reentrant(Integer.class);
 
@@ -47,42 +90,10 @@ class ReadWriteLocksTest {
     }
 
     @Test
-    void withSupplier() {
-        @SuppressWarnings("unchecked") final Supplier<ReentrantReadWriteLock> lockSupplier = mock(Supplier.class);
-        when(lockSupplier.get()).thenAnswer(invocation -> new ReentrantReadWriteLock());
-
-        final var locks = ReadWriteLocks.withSupplier(lockSupplier);
-
-        verifyNoInteractions(lockSupplier);
-
-        locks.readLock(1).readLock().unlock();
-
-        verify(lockSupplier).get();
-    }
-
-    @Test
-    void reentrant() {
+    void size() {
         final var locks = ReadWriteLocks.reentrant(Integer.class);
 
-        final var lock = locks.readLock(1);
-        try {
-            assertFalse(lock.isFair());
-        } finally {
-            lock.readLock().unlock();
-        }
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void reentrant(boolean fair) {
-        final var locks = ReadWriteLocks.reentrant(fair, Integer.class);
-
-        final var lock = locks.readLock(1);
-        try {
-            assertEquals(fair, lock.isFair());
-        } finally {
-            lock.readLock().unlock();
-        }
+        assertEquals(0, locks.size(), "Initial size should be 0");
     }
 
     @Test

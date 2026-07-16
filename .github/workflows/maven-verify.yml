@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # for Codecov
           fetch-depth: 2
@@ -24,11 +24,12 @@ jobs:
           cache: maven
       - name: Maven verify
         run: ./mvnw -B verify javadoc:jar source:jar site
-      - uses: codecov/test-results-action@v1
+      - uses: codecov/codecov-action@v7
         if: ${{ !cancelled() }}
         with:
+          report_type: test_results
           token: ${{ secrets.CODECOV_TOKEN }}
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         if: ${{ !cancelled() }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

@@ -1,23 +1,41 @@
 package net.dapete.locks;
 
+import org.apiguardian.api.API;
+
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * Key-based locking using instances of {@link ReentrantLock}.
- * <p>
- * Instances can be created using {@link Locks#reentrant()}, {@link Locks#reentrant(Class)}, {@link Locks#reentrant(boolean)} and
- * {@link Locks#reentrant(boolean, Class)}.
- *
- * @param <K> type of key
- */
-public final class ReentrantLocks<K> extends LocksImpl<K, ReentrantLock> {
+import static org.apiguardian.api.API.Status.STABLE;
+
+///
+/// Key-based locking using instances of [ReentrantLock].
+///
+/// Instances can be created using [Locks#reentrant()], [Locks#reentrant(Class)], [Locks#reentrant(boolean)] and [Locks#reentrant(boolean, Class)].
+///
+/// @param <K> the key type.
+///
+@API(status = STABLE)
+public final class ReentrantLocks<K> extends Locks<K, ReentrantLock> {
+
+    private final boolean fair;
 
     ReentrantLocks() {
-        super(ReentrantLock::new);
+        this(false);
     }
 
     ReentrantLocks(boolean fair) {
         super(() -> new ReentrantLock(fair));
+        this.fair = fair;
+    }
+
+    ///
+    /// Return `true` if locks returned by this instance have fairness set true.
+    ///
+    /// @return `true` if locks returned by this instance have fairness set true.
+    /// @since 1.3.3
+    ///
+    @API(status = STABLE, since = "1.3.3")
+    public boolean isFair() {
+        return fair;
     }
 
 }

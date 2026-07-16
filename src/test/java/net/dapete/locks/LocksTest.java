@@ -16,6 +16,48 @@ import static org.mockito.Mockito.*;
 class LocksTest {
 
     @Test
+    void withSupplier() {
+        final Supplier<ReentrantLock> lockSupplier = mock();
+        when(lockSupplier.get()).thenAnswer(invocation -> new ReentrantLock());
+
+        final var locks = Locks.withSupplier(lockSupplier);
+        verifyNoInteractions(lockSupplier);
+
+        locks.lock(1).unlock();
+
+        verify(lockSupplier).get();
+    }
+
+    @Test
+    void reentrant() {
+        final var locks = Locks.reentrant(Integer.class);
+
+        assertFalse(locks.isFair());
+
+        final var lock = locks.lock(1);
+        try {
+            assertFalse(lock.isFair());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void reentrant(boolean fair) {
+        final var locks = Locks.reentrant(fair, Integer.class);
+
+        assertEquals(fair, locks.isFair());
+
+        final var lock = locks.lock(1);
+        try {
+            assertEquals(fair, lock.isFair());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Test
     void testLocking() {
         final var locks = Locks.reentrant(Integer.class);
 
@@ -48,41 +90,10 @@ class LocksTest {
     }
 
     @Test
-    void withSupplier() {
-        @SuppressWarnings("unchecked") final Supplier<ReentrantLock> lockSupplier = mock(Supplier.class);
-        when(lockSupplier.get()).thenAnswer(invocation -> new ReentrantLock());
-
-        final var locks = Locks.withSupplier(lockSupplier);
-        verifyNoInteractions(lockSupplier);
-
-        locks.lock(1).unlock();
-
-        verify(lockSupplier).get();
-    }
-
-    @Test
-    void reentrant() {
+    void size() {
         final var locks = Locks.reentrant(Integer.class);
 
-        final var lock = locks.lock(1);
-        try {
-            assertFalse(lock.isFair());
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void reentrant(boolean fair) {
-        final var locks = Locks.reentrant(fair, Integer.class);
-
-        final var lock = locks.lock(1);
-        try {
-            assertEquals(fair, lock.isFair());
-        } finally {
-            lock.unlock();
-        }
+        assertEquals(0, locks.size(), "Initial size should be 0");
     }
 
     @Test
@@ -92,7 +103,6 @@ class LocksTest {
         final var lock = locks.lock(1);
 
         assertTrue(lock.isLocked());
-
         lock.unlock();
     }
 

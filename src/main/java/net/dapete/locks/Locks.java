@@ -110,6 +110,12 @@ public class Locks<K, L extends Lock> extends WeakKeyReferences<K, L> {
     }
 
     ///
+    /// Test method.
+    ///
+    public void test(){
+    }
+
+    ///
     /// Return the current number of locks managed by this instance.
     ///
     /// @return the current number of locks managed by this instance.
